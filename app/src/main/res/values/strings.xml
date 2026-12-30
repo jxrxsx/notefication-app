@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Notefication</string>
+    <string name="reminder_hint">Escreva um lembrete…</string>
+    <string name="save">Salvar</string>
+
+    <string name="channel_name">Lembretes fixos</string>
+    <string name="channel_description">Lembretes que ficam visíveis até você remover.</string>
+    <string name="notification_title">Lembrete</string>
+    <string name="action_remove">Remover</string>
+
+    <string name="saved">Lembrete salvo nas notificações.</string>
+    <string name="removed">Lembrete removido.</string>
+    <string name="error_empty">Escreva um lembrete antes de salvar.</string>
+    <string name="error_permission">Ative as notificações para salvar o lembrete.</string>
+    <string name="permission_denied">Permita notificações para salvar o lembrete.</string>
+    <string name="permission_dialog_title">Notificações desativadas</string>
+    <string name="permission_dialog_message">Para salvar o lembrete, ative as notificações deste app nas configurações.</string>
+    <string name="open_settings">Abrir configurações</string>
+    <string name="cancel">Agora não</string>
+    <string name="error_open_settings">Não foi possível abrir as configurações.</string>
+</resources>

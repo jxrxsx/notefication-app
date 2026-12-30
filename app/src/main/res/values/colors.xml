@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#FFB74D</color>
+    <color name="button_ripple">#331B1408</color>
+    <color name="button_text">#FF1B1408</color>
+    <color name="field">#E61A1A1E</color>
+    <color name="field_stroke">#66FFFFFF</color>
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_hint">#B3FFFFFF</color>
+    <color name="selection">#66FFB74D</color>
+    <color name="ic_launcher_background">#FFB74D</color>
+</resources>
