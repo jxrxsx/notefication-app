@@ -10,15 +10,20 @@ App Android simples para deixar um lembrete fixo nas notificações. O app abre 
 
 ## Baixar e instalar o APK no celular
 
-1. No celular, abra a página de versões: [Releases — v1.0](https://github.com/jxrxsx/notefication-app/releases/tag/v1.0).
-2. Baixe o arquivo `Notefication.apk`.
-3. Abra o arquivo baixado. Se o Android pedir permissão, permita que o navegador ou o gerenciador de arquivos instale apps desconhecidos.
-4. Toque em **Instalar**. Se aparecer o aviso do Play Protect, toque em **Instalar mesmo assim**.
-5. Abra o **Notefication**. Na primeira vez, permita notificações quando o Android perguntar.
+Baixe o APK por um destes links:
+
+- **Link direto:** [Notefication.apk](https://notefication-apk-9pluav-preview.freebuff.site/) (abre uma página com o botão de download)
+- **GitHub:** [Releases — v1.0](https://github.com/jxrxsx/notefication-app/releases/tag/v1.0)
+
+Depois de baixar:
+
+1. Abra o arquivo `Notefication.apk` no celular. Se o Android pedir permissão, permita que o navegador ou o gerenciador de arquivos instale apps desconhecidos.
+2. Toque em **Instalar**. Se aparecer o aviso do Play Protect, toque em **Instalar mesmo assim**.
+3. Abra o **Notefication**. Na primeira vez, permita notificações quando o Android perguntar.
 
 O app pede Android 8.0 ou mais novo.
 
-Se a versão 1.0 ainda não tiver o APK, rode o workflow manualmente: no GitHub, abra a aba **Actions**, clique em **Build e publicar APK** e depois em **Run workflow**. O APK será anexado à versão 1.0.
+Se a versão 1.0 do GitHub ainda não tiver o APK, rode o workflow manualmente: no GitHub, abra a aba **Actions**, clique em **Build e publicar APK** e depois em **Run workflow**. O APK será anexado à versão 1.0.
 
 Para compilar por conta própria, use JDK 17, Android SDK 35 e Gradle 8.9:
 
