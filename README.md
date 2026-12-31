@@ -13,7 +13,7 @@ App Android simples para deixar lembretes fixos nas notificações. O app abre c
 
 Baixe o APK por um destes links:
 
-- **Link direto:** [Notefication.apk](https://notefication-apk-9pluav-preview.freebuff.site/) (abre uma página com o botão de download)
+- **Link direto:** [Notefication.apk](https://notefication-apk-9pluav.freebuff.site/) (abre uma página com o botão de download)
 - **GitHub:** [Releases — v1.1](https://github.com/jxrxsx/notefication-app/releases/tag/v1.1)
 
 Depois de baixar:
