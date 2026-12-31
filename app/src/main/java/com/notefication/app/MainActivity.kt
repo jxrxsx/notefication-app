@@ -20,7 +20,9 @@ import android.widget.Toast
 class MainActivity : Activity() {
 
     private lateinit var editReminder: EditText
+    private var editingId: Long? = null
     private var pendingText: String? = null
+    private var pendingId: Long? = null
     private var waitingForSettings = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,8 +45,8 @@ class MainActivity : Activity() {
             }
         }
 
-        editReminder.setText(ReminderStore.getText(this))
-        editReminder.setSelection(editReminder.text.length)
+        ReminderStore.migrateLegacy(this)
+        loadFromIntent(intent)
         applyInsets(root)
         editReminder.requestFocus()
         showKeyboard()
@@ -53,6 +55,7 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        loadFromIntent(intent)
         editReminder.requestFocus()
         showKeyboard()
     }
@@ -63,9 +66,11 @@ class MainActivity : Activity() {
 
         waitingForSettings = false
         val text = pendingText
+        val id = pendingId
         pendingText = null
+        pendingId = null
         if (text != null && ReminderNotifications.canPost(this)) {
-            completeSave(text)
+            completeSave(text, id)
         }
     }
 
@@ -78,12 +83,14 @@ class MainActivity : Activity() {
         if (requestCode != REQUEST_NOTIFICATIONS) return
 
         val text = pendingText
+        val id = pendingId
         pendingText = null
+        pendingId = null
         val granted = grantResults.isNotEmpty() &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED
 
         if (granted && text != null) {
-            completeSave(text)
+            completeSave(text, id)
             return
         }
 
@@ -93,29 +100,33 @@ class MainActivity : Activity() {
         val cannotAskAgain = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
         if (cannotAskAgain) {
-            showNotificationSettingsDialog(text)
+            showNotificationSettingsDialog(text, id)
         }
+    }
+
+    /** Abre o lembrete da notificação para editar, ou uma caixa vazia para criar um novo. */
+    private fun loadFromIntent(intent: Intent?) {
+        val id = intent?.getLongExtra(EXTRA_REMINDER_ID, -1L) ?: -1L
+        val reminder = if (id > 0) ReminderStore.get(this, id) else null
+
+        editingId = reminder?.id
+        editReminder.setText(reminder?.text ?: "")
+        editReminder.setSelection(editReminder.text.length)
+        editReminder.error = null
     }
 
     private fun saveReminder() {
         val text = editReminder.text.toString().trim()
 
         if (text.isEmpty()) {
-            if (ReminderStore.getText(this).isNotEmpty()) {
-                ReminderStore.clear(this)
-                ReminderNotifications.cancel(this)
-                Toast.makeText(this, R.string.removed, Toast.LENGTH_SHORT).show()
-                finish()
-            } else {
-                editReminder.error = getString(R.string.error_empty)
-            }
+            editReminder.error = getString(R.string.error_empty)
             return
         }
 
         editReminder.error = null
 
         if (ReminderNotifications.canPost(this)) {
-            completeSave(text)
+            completeSave(text, editingId)
             return
         }
 
@@ -125,30 +136,40 @@ class MainActivity : Activity() {
 
         if (needsRuntimePermission) {
             pendingText = text
+            pendingId = editingId
             requestPermissions(
                 arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                 REQUEST_NOTIFICATIONS
             )
         } else {
-            showNotificationSettingsDialog(text)
+            showNotificationSettingsDialog(text, editingId)
         }
     }
 
-    private fun completeSave(text: String) {
-        if (!ReminderNotifications.show(this, text)) {
+    private fun completeSave(text: String, id: Long?) {
+        val existingId = id
+        val updated = existingId != null && ReminderStore.update(this, existingId, text)
+        val reminderId = if (updated) existingId!! else ReminderStore.insert(this, text)
+
+        if (reminderId <= 0) {
+            editReminder.error = getString(R.string.error_save)
+            return
+        }
+
+        if (!ReminderNotifications.show(this, reminderId, text)) {
+            if (!updated) ReminderStore.delete(this, reminderId)
             editReminder.error = getString(R.string.error_permission)
             Toast.makeText(this, R.string.permission_denied, Toast.LENGTH_LONG).show()
             return
         }
 
-        ReminderStore.save(this, text)
         getSystemService(InputMethodManager::class.java)
             .hideSoftInputFromWindow(editReminder.windowToken, 0)
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
         finish()
     }
 
-    private fun showNotificationSettingsDialog(text: String?) {
+    private fun showNotificationSettingsDialog(text: String?, id: Long?) {
         if (isFinishing) return
 
         AlertDialog.Builder(this)
@@ -156,6 +177,7 @@ class MainActivity : Activity() {
             .setMessage(R.string.permission_dialog_message)
             .setPositiveButton(R.string.open_settings) { _, _ ->
                 pendingText = text
+                pendingId = id
                 waitingForSettings = true
                 try {
                     startActivity(
@@ -165,6 +187,7 @@ class MainActivity : Activity() {
                 } catch (error: Exception) {
                     waitingForSettings = false
                     pendingText = null
+                    pendingId = null
                     Toast.makeText(
                         this,
                         R.string.error_open_settings,
@@ -226,7 +249,9 @@ class MainActivity : Activity() {
         }
     }
 
-    private companion object {
-        const val REQUEST_NOTIFICATIONS = 100
+    companion object {
+        const val EXTRA_REMINDER_ID = "lembrete_id"
+        const val ACTION_EDIT = "com.notefication.app.ACTION_EDIT_REMINDER"
+        private const val REQUEST_NOTIFICATIONS = 100
     }
 }

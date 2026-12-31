@@ -13,10 +13,11 @@ import android.os.Build
 
 object ReminderNotifications {
     private const val CHANNEL_ID = "lembretes_fixos"
-    private const val NOTIFICATION_ID = 1001
-    private const val REQUEST_EDIT = 2001
-    private const val REQUEST_REMOVE = 2002
-    private const val REQUEST_DISMISS = 2003
+    private const val ID_BASE = 1000
+    private const val REQUEST_EDIT_BASE = 3000
+    private const val REQUEST_REMOVE_BASE = 4000
+
+    fun notificationId(reminderId: Long): Int = (ID_BASE + reminderId).toInt()
 
     fun canPost(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -34,31 +35,37 @@ object ReminderNotifications {
         return channel == null || channel.importance != NotificationManager.IMPORTANCE_NONE
     }
 
-    fun show(context: Context, text: String, alert: Boolean = true): Boolean {
+    fun show(
+        context: Context,
+        reminderId: Long,
+        text: String,
+        alert: Boolean = true
+    ): Boolean {
         if (!canPost(context)) return false
 
         val appContext = context.applicationContext
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val offset = reminderId.toInt()
 
         val editIntent = PendingIntent.getActivity(
             appContext,
-            REQUEST_EDIT,
-            Intent(appContext, MainActivity::class.java),
+            REQUEST_EDIT_BASE + offset,
+            Intent(appContext, MainActivity::class.java)
+                .setAction("${MainActivity.ACTION_EDIT}:$reminderId")
+                .putExtra(MainActivity.EXTRA_REMINDER_ID, reminderId),
             flags
         )
         val removeIntent = PendingIntent.getBroadcast(
             appContext,
-            REQUEST_REMOVE,
-            Intent(appContext, RemoveReminderReceiver::class.java),
-            flags
-        )
-        val dismissIntent = PendingIntent.getBroadcast(
-            appContext,
-            REQUEST_DISMISS,
-            Intent(appContext, RemoveReminderReceiver::class.java),
+            REQUEST_REMOVE_BASE + offset,
+            Intent(appContext, RemoveReminderReceiver::class.java)
+                .setAction(RemoveReminderReceiver.ACTION_REMOVE)
+                .putExtra(RemoveReminderReceiver.EXTRA_REMINDER_ID, reminderId),
             flags
         )
 
+        // A notificação é fixa (ongoing): arrastar não a remove.
+        // Só o botão "Remover" apaga o lembrete.
         val notification = Notification.Builder(appContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_reminder)
             .setContentTitle(appContext.getString(R.string.notification_title))
@@ -72,7 +79,6 @@ object ReminderNotifications {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setShowWhen(false)
             .setContentIntent(editIntent)
-            .setDeleteIntent(dismissIntent)
             .addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(appContext, R.drawable.ic_stat_reminder),
@@ -84,15 +90,16 @@ object ReminderNotifications {
 
         return try {
             appContext.getSystemService(NotificationManager::class.java)
-                .notify(NOTIFICATION_ID, notification)
+                .notify(notificationId(reminderId), notification)
             true
         } catch (error: SecurityException) {
             false
         }
     }
 
-    fun cancel(context: Context) {
-        context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+    fun cancel(context: Context, reminderId: Long) {
+        context.getSystemService(NotificationManager::class.java)
+            .cancel(notificationId(reminderId))
     }
 
     private fun ensureChannel(context: Context) {
