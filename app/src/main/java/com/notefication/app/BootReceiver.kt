@@ -12,9 +12,12 @@ class BootReceiver : BroadcastReceiver() {
             return
         }
 
-        val text = ReminderStore.getText(context)
-        if (text.isNotBlank()) {
-            ReminderNotifications.show(context, text, alert = false)
+        ReminderStore.migrateLegacy(context)
+        val reminders = ReminderStore.getAll(context)
+        if (reminders.isEmpty() || !ReminderNotifications.canPost(context)) return
+
+        for (reminder in reminders) {
+            ReminderNotifications.show(context, reminder.id, reminder.text, alert = false)
         }
     }
 }

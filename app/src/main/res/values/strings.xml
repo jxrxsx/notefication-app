@@ -10,8 +10,8 @@
     <string name="action_remove">Remover</string>
 
     <string name="saved">Lembrete salvo nas notificações.</string>
-    <string name="removed">Lembrete removido.</string>
     <string name="error_empty">Escreva um lembrete antes de salvar.</string>
+    <string name="error_save">Não foi possível salvar o lembrete.</string>
     <string name="error_permission">Ative as notificações para salvar o lembrete.</string>
     <string name="permission_denied">Permita notificações para salvar o lembrete.</string>
     <string name="permission_dialog_title">Notificações desativadas</string>
