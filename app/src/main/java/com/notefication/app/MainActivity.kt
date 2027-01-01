@@ -15,14 +15,17 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Switch
 import android.widget.Toast
 
 class MainActivity : Activity() {
 
     private lateinit var editReminder: EditText
+    private lateinit var persistentSwitch: Switch
     private var editingId: Long? = null
     private var pendingText: String? = null
     private var pendingId: Long? = null
+    private var pendingPersistent = true
     private var waitingForSettings = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,6 +34,7 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
 
         editReminder = findViewById(R.id.edit_reminder)
+        persistentSwitch = findViewById(R.id.switch_persistent)
         val root = findViewById<View>(R.id.root)
         val saveButton = findViewById<Button>(R.id.button_save)
 
@@ -67,10 +71,11 @@ class MainActivity : Activity() {
         waitingForSettings = false
         val text = pendingText
         val id = pendingId
+        val persistent = pendingPersistent
         pendingText = null
         pendingId = null
         if (text != null && ReminderNotifications.canPost(this)) {
-            completeSave(text, id)
+            completeSave(text, id, persistent)
         }
     }
 
@@ -84,13 +89,14 @@ class MainActivity : Activity() {
 
         val text = pendingText
         val id = pendingId
+        val persistent = pendingPersistent
         pendingText = null
         pendingId = null
         val granted = grantResults.isNotEmpty() &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED
 
         if (granted && text != null) {
-            completeSave(text, id)
+            completeSave(text, id, persistent)
             return
         }
 
@@ -100,7 +106,7 @@ class MainActivity : Activity() {
         val cannotAskAgain = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
         if (cannotAskAgain) {
-            showNotificationSettingsDialog(text, id)
+            showNotificationSettingsDialog(text, id, persistent)
         }
     }
 
@@ -113,10 +119,13 @@ class MainActivity : Activity() {
         editReminder.setText(reminder?.text ?: "")
         editReminder.setSelection(editReminder.text.length)
         editReminder.error = null
+        // Lembrete novo já vem fixo; ao editar, mostra o que está salvo.
+        persistentSwitch.isChecked = reminder?.persistent ?: true
     }
 
     private fun saveReminder() {
         val text = editReminder.text.toString().trim()
+        val persistent = persistentSwitch.isChecked
 
         if (text.isEmpty()) {
             editReminder.error = getString(R.string.error_empty)
@@ -126,7 +135,7 @@ class MainActivity : Activity() {
         editReminder.error = null
 
         if (ReminderNotifications.canPost(this)) {
-            completeSave(text, editingId)
+            completeSave(text, editingId, persistent)
             return
         }
 
@@ -137,26 +146,28 @@ class MainActivity : Activity() {
         if (needsRuntimePermission) {
             pendingText = text
             pendingId = editingId
+            pendingPersistent = persistent
             requestPermissions(
                 arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                 REQUEST_NOTIFICATIONS
             )
         } else {
-            showNotificationSettingsDialog(text, editingId)
+            showNotificationSettingsDialog(text, editingId, persistent)
         }
     }
 
-    private fun completeSave(text: String, id: Long?) {
+    private fun completeSave(text: String, id: Long?, persistent: Boolean) {
         val existingId = id
-        val updated = existingId != null && ReminderStore.update(this, existingId, text)
-        val reminderId = if (updated) existingId!! else ReminderStore.insert(this, text)
+        val updated = existingId != null &&
+            ReminderStore.update(this, existingId, text, persistent)
+        val reminderId = if (updated) existingId!! else ReminderStore.insert(this, text, persistent)
 
         if (reminderId <= 0) {
             editReminder.error = getString(R.string.error_save)
             return
         }
 
-        if (!ReminderNotifications.show(this, reminderId, text)) {
+        if (!ReminderNotifications.show(this, reminderId, text, persistent)) {
             if (!updated) ReminderStore.delete(this, reminderId)
             editReminder.error = getString(R.string.error_permission)
             Toast.makeText(this, R.string.permission_denied, Toast.LENGTH_LONG).show()
@@ -169,7 +180,7 @@ class MainActivity : Activity() {
         finish()
     }
 
-    private fun showNotificationSettingsDialog(text: String?, id: Long?) {
+    private fun showNotificationSettingsDialog(text: String?, id: Long?, persistent: Boolean) {
         if (isFinishing) return
 
         AlertDialog.Builder(this)
@@ -178,6 +189,7 @@ class MainActivity : Activity() {
             .setPositiveButton(R.string.open_settings) { _, _ ->
                 pendingText = text
                 pendingId = id
+                pendingPersistent = persistent
                 waitingForSettings = true
                 try {
                     startActivity(

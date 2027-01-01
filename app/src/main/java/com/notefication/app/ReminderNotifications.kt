@@ -16,6 +16,7 @@ object ReminderNotifications {
     private const val ID_BASE = 1000
     private const val REQUEST_EDIT_BASE = 3000
     private const val REQUEST_REMOVE_BASE = 4000
+    private const val REQUEST_DISMISS_BASE = 5000
 
     fun notificationId(reminderId: Long): Int = (ID_BASE + reminderId).toInt()
 
@@ -39,6 +40,7 @@ object ReminderNotifications {
         context: Context,
         reminderId: Long,
         text: String,
+        persistent: Boolean,
         alert: Boolean = true
     ): Boolean {
         if (!canPost(context)) return false
@@ -63,22 +65,35 @@ object ReminderNotifications {
                 .putExtra(RemoveReminderReceiver.EXTRA_REMINDER_ID, reminderId),
             flags
         )
+        // Aviso de remoção feita pelo usuário (arrastar, X ou "Limpar tudo").
+        // Não dispara quando o app cancela pelo botão Remover.
+        val dismissIntent = PendingIntent.getBroadcast(
+            appContext,
+            REQUEST_DISMISS_BASE + offset,
+            Intent(appContext, DismissReceiver::class.java)
+                .setAction("${DismissReceiver.ACTION_DISMISS_PREFIX}:$reminderId")
+                .setPackage(appContext.packageName)
+                .putExtra(DismissReceiver.EXTRA_REMINDER_ID, reminderId),
+            flags
+        )
 
-        // A notificação é fixa (ongoing): arrastar não a remove.
-        // Só o botão "Remover" apaga o lembrete.
+        // Fixa: setOngoing bloqueia o arrastar até o Android 13. No Android 14+
+        // o usuário pode arrastar mesmo assim; o DismissReceiver repõe a notificação.
+        // Não fixa: pode ser arrastada e sai do banco.
         val notification = Notification.Builder(appContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_reminder)
             .setContentTitle(appContext.getString(R.string.notification_title))
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setColor(appContext.getColor(R.color.accent))
-            .setOngoing(true)
+            .setOngoing(persistent)
             .setAutoCancel(false)
             .setOnlyAlertOnce(!alert)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setShowWhen(false)
             .setContentIntent(editIntent)
+            .setDeleteIntent(dismissIntent)
             .addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(appContext, R.drawable.ic_stat_reminder),
