@@ -17,7 +17,13 @@ class BootReceiver : BroadcastReceiver() {
         if (reminders.isEmpty() || !ReminderNotifications.canPost(context)) return
 
         for (reminder in reminders) {
-            ReminderNotifications.show(context, reminder.id, reminder.text, alert = false)
+            ReminderNotifications.show(
+                context,
+                reminder.id,
+                reminder.text,
+                reminder.persistent,
+                alert = false
+            )
         }
     }
 }

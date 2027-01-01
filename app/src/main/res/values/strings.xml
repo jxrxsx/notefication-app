@@ -9,6 +9,9 @@
     <string name="notification_title">Lembrete</string>
     <string name="action_remove">Remover</string>
 
+    <string name="persistent_label">Fixa</string>
+    <string name="persistent_description">Notificação persistente (só sai pelo botão Remover)</string>
+
     <string name="saved">Lembrete salvo nas notificações.</string>
     <string name="error_empty">Escreva um lembrete antes de salvar.</string>
     <string name="error_save">Não foi possível salvar o lembrete.</string>

@@ -26,26 +26,49 @@
             android:paddingEnd="24dp"
             android:paddingBottom="24dp">
 
-            <EditText
-                android:id="@+id/edit_reminder"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/edit_text_background"
-                android:gravity="top|start"
-                android:hint="@string/reminder_hint"
-                android:imeOptions="actionDone"
-                android:importantForAutofill="no"
-                android:inputType="textCapSentences|textMultiLine"
-                android:lineSpacingExtra="4dp"
-                android:maxLength="300"
-                android:maxLines="4"
-                android:minHeight="116dp"
-                android:minLines="2"
-                android:padding="18dp"
-                android:textColor="@color/text_primary"
-                android:textColorHighlight="@color/selection"
-                android:textColorHint="@color/text_hint"
-                android:textSize="18sp" />
+                android:layout_height="wrap_content">
+
+                <EditText
+                    android:id="@+id/edit_reminder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/edit_text_background"
+                    android:gravity="top|start"
+                    android:hint="@string/reminder_hint"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:lineSpacingExtra="4dp"
+                    android:maxLength="300"
+                    android:maxLines="4"
+                    android:minHeight="116dp"
+                    android:minLines="2"
+                    android:paddingStart="18dp"
+                    android:paddingTop="18dp"
+                    android:paddingEnd="96dp"
+                    android:paddingBottom="18dp"
+                    android:textColor="@color/text_primary"
+                    android:textColorHighlight="@color/selection"
+                    android:textColorHint="@color/text_hint"
+                    android:textSize="18sp" />
+
+                <Switch
+                    android:id="@+id/switch_persistent"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginEnd="8dp"
+                    android:checked="true"
+                    android:contentDescription="@string/persistent_description"
+                    android:showText="false"
+                    android:text="@string/persistent_label"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+
+            </FrameLayout>
 
             <Button
                 android:id="@+id/button_save"
